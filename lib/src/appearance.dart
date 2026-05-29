@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-typedef String PercentageModifier(double percentage);
+typedef PercentageModifier = String Function(double percentage);
 
 class CircularSliderAppearance {
   static const double _defaultSize = 150.0;
@@ -33,32 +33,35 @@ class CircularSliderAppearance {
   final double size;
   final double startAngle;
   final double angleRange;
+  final bool animationEnabled;
+  final bool spinnerMode;
   final bool counterClockwise;
   final double animDurationMultiplier;
   final int spinnerDuration;
   final CustomSliderWidths? customWidths;
   final CustomSliderColors? customColors;
-  final CustomSliderDivisions? customDivisions;
   final InfoProperties? infoProperties;
 
-  double get trackWidth => customWidths?.trackWidth ?? progressBarWidth / 4.0;
+  double? get _customTrackWidth => customWidths?.trackWidth;
+  double? get _customProgressBarWidth => customWidths?.progressBarWidth;
+  double? get _customShadowWidth => customWidths?.shadowWidth;
+  double? get _customHandlerSize => customWidths?.handlerSize;
 
-  double get progressBarWidth => customWidths?.progressBarWidth ?? size / 10.0;
-
-  double get handlerSize => customWidths?.handlerSize ?? progressBarWidth / 5.0;
-
-  double get shadowWidth => customWidths?.shadowWidth ?? progressBarWidth * 1.4;
-
-  double get strokeWidth => customWidths?.strokeWidth ?? 2;
+  double get trackWidth => _customTrackWidth ?? progressBarWidth / 4.0;
+  double get progressBarWidth => _customProgressBarWidth ?? size / 10.0;
+  double get handlerSize => _customHandlerSize ?? progressBarWidth / 5.0;
+  double get shadowWidth => _customShadowWidth ?? progressBarWidth * 1.4;
 
   Color? get _customTrackColor => customColors?.trackColor;
-
   List<Color>? get _customProgressBarColors {
     if (customColors != null) {
       if (customColors!.progressBarColors != null) {
         return customColors!.progressBarColors;
       } else if (customColors!.progressBarColor != null) {
-        return [customColors!.progressBarColor!, customColors!.progressBarColor!];
+        return [
+          customColors!.progressBarColor!,
+          customColors!.progressBarColor!,
+        ];
       }
     }
     return null;
@@ -69,111 +72,85 @@ class CircularSliderAppearance {
   }
 
   double? get _gradientStartAngle => customColors?.gradientStartAngle;
-
   double? get _gradientEndAngle => customColors?.gradientEndAngle;
-
   double? get _trackGradientStartAngle => customColors?.trackGradientStartAngle;
-
   double? get _trackGradientEndAngle => customColors?.trackGradientEndAngle;
-
   bool? get _dynamicGradient => customColors?.dynamicGradient;
-
   Color? get _customShadowColor => customColors?.shadowColor;
-
   double? get _customShadowMaxOpacity => customColors?.shadowMaxOpacity;
-
   double? get _customShadowStep => customColors?.shadowStep;
-
-  Color? get _customFillDotColor => customColors?.dotFillColor;
-
-  Color? get _customStrokeDotColor => customColors?.dotStrokeColor;
-
+  Color? get _customDotColor => customColors?.dotColor;
   bool? get _hideShadow => customColors?.hideShadow;
 
   Color get trackColor => _customTrackColor ?? _defaultTrackColor;
-
   List<Color>? get trackColors => _customTrackColors;
-
-  List<Color> get progressBarColors => _customProgressBarColors ?? _defaultBarColors;
-
-  double get gradientStartAngle => _gradientStartAngle ?? _defaultGradientStartAngle;
-
+  List<Color> get progressBarColors =>
+      _customProgressBarColors ?? _defaultBarColors;
+  double get gradientStartAngle =>
+      _gradientStartAngle ?? _defaultGradientStartAngle;
   double get gradientStopAngle => _gradientEndAngle ?? _defaultGradientEndAngle;
-
-  double get trackGradientStartAngle => _trackGradientStartAngle ?? _defaultTrackGradientStartAngle;
-
-  double get trackGradientStopAngle => _trackGradientEndAngle ?? _defaultTrackGradientEndAngle;
-
+  double get trackGradientStartAngle =>
+      _trackGradientStartAngle ?? _defaultTrackGradientStartAngle;
+  double get trackGradientStopAngle =>
+      _trackGradientEndAngle ?? _defaultTrackGradientEndAngle;
   bool get dynamicGradient => _dynamicGradient ?? _defaultDynamicGradient;
-
   bool get hideShadow => _hideShadow ?? _defaultHideShadow;
-
   Color get shadowColor => _customShadowColor ?? _defaultShadowColor;
-
-  double get shadowMaxOpacity => _customShadowMaxOpacity ?? _defaultShadowMaxOpacity;
-
+  double get shadowMaxOpacity =>
+      _customShadowMaxOpacity ?? _defaultShadowMaxOpacity;
   double? get shadowStep => _customShadowStep;
-
-  Color get dotFillColor => _customFillDotColor ?? _defaultDotColor;
-
-  Color? get dotStrokeColor => _customStrokeDotColor;
+  Color get dotColor => _customDotColor ?? _defaultDotColor;
 
   String? get _topLabelText => infoProperties?.topLabelText;
-
   String? get _bottomLabelText => infoProperties?.bottomLabelText;
-
   TextStyle? get _mainLabelStyle => infoProperties?.mainLabelStyle;
-
   TextStyle? get _topLabelStyle => infoProperties?.topLabelStyle;
-
   TextStyle? get _bottomLabelStyle => infoProperties?.bottomLabelStyle;
-
   PercentageModifier? get _modifier => infoProperties?.modifier;
 
-  PercentageModifier get infoModifier => _modifier ?? _defaultPercentageModifier;
-
+  PercentageModifier get infoModifier =>
+      _modifier ?? _defaultPercentageModifier;
   String? get infoTopLabelText => _topLabelText;
-
   String? get infoBottomLabelText => _bottomLabelText;
-
   TextStyle get infoMainLabelStyle {
     return _mainLabelStyle ??
-        TextStyle(fontWeight: FontWeight.w100, fontSize: size / 5.0, color: Color.fromRGBO(30, 0, 59, 1.0));
+        TextStyle(
+          fontWeight: FontWeight.w100,
+          fontSize: size / 5.0,
+          color: Color.fromRGBO(30, 0, 59, 1.0),
+        );
   }
 
   TextStyle get infoTopLabelStyle {
     return _topLabelStyle ??
-        TextStyle(fontWeight: FontWeight.w600, fontSize: size / 10.0, color: Color.fromRGBO(147, 81, 120, 1.0));
+        TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: size / 10.0,
+          color: Color.fromRGBO(147, 81, 120, 1.0),
+        );
   }
 
   TextStyle get infoBottomLabelStyle {
     return _bottomLabelStyle ??
-        TextStyle(fontWeight: FontWeight.w600, fontSize: size / 10.0, color: Color.fromRGBO(147, 81, 120, 1.0));
+        TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: size / 10.0,
+          color: Color.fromRGBO(147, 81, 120, 1.0),
+        );
   }
 
   const CircularSliderAppearance({
     this.customWidths,
     this.customColors,
-    this.customDivisions,
     this.size = _defaultSize,
     this.startAngle = _defaultStartAngle,
     this.angleRange = _defaultAngleRange,
     this.infoProperties,
+    this.animationEnabled = true,
     this.counterClockwise = false,
+    this.spinnerMode = false,
     this.spinnerDuration = 1500,
     this.animDurationMultiplier = 1.0,
-  });
-}
-
-class CustomSliderDivisions {
-  final double? divisions;
-  final double? startSize;
-  final double? endSize;
-
-  CustomSliderDivisions({
-    this.divisions,
-    this.startSize,
-    this.endSize,
   });
 }
 
@@ -182,20 +159,16 @@ class CustomSliderWidths {
   final double? progressBarWidth;
   final double? handlerSize;
   final double? shadowWidth;
-  final double? strokeWidth;
 
   CustomSliderWidths({
     this.trackWidth,
     this.progressBarWidth,
     this.handlerSize,
     this.shadowWidth,
-    this.strokeWidth,
   });
 }
 
 class CustomSliderColors {
-  final Color? divisionForegroundColor;
-  final Color? divisionBackgroundColor;
   final Color? trackColor;
   final Color? progressBarColor;
   final List<Color>? progressBarColors;
@@ -209,27 +182,24 @@ class CustomSliderColors {
   final Color? shadowColor;
   final double? shadowMaxOpacity;
   final double? shadowStep;
-  final Color? dotFillColor;
-  final Color? dotStrokeColor;
+  final Color? dotColor;
 
-  CustomSliderColors(
-      {this.divisionForegroundColor,
-      this.divisionBackgroundColor,
-      this.trackColor,
-      this.progressBarColor,
-      this.progressBarColors,
-      this.gradientStartAngle,
-      this.gradientEndAngle,
-      this.trackColors,
-      this.trackGradientStartAngle,
-      this.trackGradientEndAngle,
-      this.hideShadow,
-      this.shadowColor,
-      this.shadowMaxOpacity,
-      this.shadowStep,
-      this.dotFillColor,
-      this.dotStrokeColor,
-      this.dynamicGradient = false});
+  CustomSliderColors({
+    this.trackColor,
+    this.progressBarColor,
+    this.progressBarColors,
+    this.gradientStartAngle,
+    this.gradientEndAngle,
+    this.trackColors,
+    this.trackGradientStartAngle,
+    this.trackGradientEndAngle,
+    this.hideShadow,
+    this.shadowColor,
+    this.shadowMaxOpacity,
+    this.shadowStep,
+    this.dotColor,
+    this.dynamicGradient = false,
+  });
 }
 
 class InfoProperties {
@@ -240,11 +210,12 @@ class InfoProperties {
   final String? topLabelText;
   final String? bottomLabelText;
 
-  InfoProperties(
-      {this.topLabelText,
-      this.bottomLabelText,
-      this.mainLabelStyle,
-      this.topLabelStyle,
-      this.bottomLabelStyle,
-      this.modifier});
+  InfoProperties({
+    this.topLabelText,
+    this.bottomLabelText,
+    this.mainLabelStyle,
+    this.topLabelStyle,
+    this.bottomLabelStyle,
+    this.modifier,
+  });
 }

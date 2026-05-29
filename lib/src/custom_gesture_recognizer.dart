@@ -1,4 +1,4 @@
-part of circular_slider;
+part of 'circular_slider.dart';
 
 class _CustomPanGestureRecognizer extends OneSequenceGestureRecognizer {
   final Function onPanDown;
@@ -13,7 +13,7 @@ class _CustomPanGestureRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   void addPointer(PointerEvent event) {
-    if (onPanDown(event.localPosition)) {
+    if (onPanDown(event.position)) {
       startTrackingPointer(event.pointer);
       resolve(GestureDisposition.accepted);
     } else {
@@ -24,10 +24,10 @@ class _CustomPanGestureRecognizer extends OneSequenceGestureRecognizer {
   @override
   void handleEvent(PointerEvent event) {
     if (event is PointerMoveEvent) {
-      onPanUpdate(event.localPosition);
+      onPanUpdate(event.position);
     }
     if (event is PointerUpEvent) {
-      onPanEnd(event.localPosition);
+      onPanEnd(event.position);
       stopTrackingPointer(event.pointer);
     }
   }
